@@ -1,0 +1,525 @@
+{
+  "info": {
+    "name": "LifeLens AR First Aid API - All Routes",
+    "description": "Complete Postman collection for all backend routes with sample headers, params, and request bodies.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Utility & Health",
+      "item": [
+        {
+          "name": "Docs UI",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/docs"
+          }
+        },
+        {
+          "name": "Health Live",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}{{apiPrefix}}/health/live"
+          }
+        },
+        {
+          "name": "Health Ready",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}{{apiPrefix}}/health/ready"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Signup",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/signup",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"phone\": \"+911234567890\",\n  \"password\": \"Password123\",\n  \"role\": \"user\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const accessToken = json?.data?.tokens?.accessToken;",
+                  "const refreshToken = json?.data?.tokens?.refreshToken;",
+                  "const userId = json?.data?.user?._id;",
+                  "if (accessToken) pm.collectionVariables.set('accessToken', accessToken);",
+                  "if (refreshToken) pm.collectionVariables.set('refreshToken', refreshToken);",
+                  "if (userId) pm.collectionVariables.set('userId', userId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"Password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/refresh-token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/logout",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/forgot-password",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"test@example.com\"\n}" }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/reset-password",
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"<reset_token>\",\n  \"password\": \"NewPassword123\"\n}" }
+          }
+        },
+        {
+          "name": "Verify Email",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/verify-email",
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"<email_verification_token>\"\n}" }
+          }
+        },
+        {
+          "name": "Verify Phone",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/verify-phone",
+            "body": { "mode": "raw", "raw": "{\n  \"otp\": \"123456\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users & Medical Profile",
+      "item": [
+        { "name": "Get Me", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/users/me" } },
+        {
+          "name": "Update Me",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/users/me",
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Updated Name\",\n  \"phone\": \"+911234567890\",\n  \"location\": { \"lat\": 28.6139, \"lng\": 77.2090 }\n}" }
+          }
+        },
+        { "name": "Delete Me", "request": { "method": "DELETE", "url": "{{baseUrl}}{{apiPrefix}}/users/me" } },
+        {
+          "name": "Upload Avatar",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}{{apiPrefix}}/users/me/avatar",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            }
+          }
+        },
+        { "name": "Get Public User", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/users/{{userId}}/public" } },
+        { "name": "Get Medical Profile", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/medical-profile/me" } },
+        {
+          "name": "Upsert Medical Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/medical-profile/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bloodGroup\": \"O+\",\n  \"allergies\": [\"dust\"],\n  \"medications\": [\"paracetamol\"],\n  \"conditions\": [\"asthma\"],\n  \"emergencyContacts\": [{\n    \"name\": \"John\",\n    \"relation\": \"Brother\",\n    \"phone\": \"+911234567891\"\n  }],\n  \"insuranceInfo\": \"ABC-123\",\n  \"notes\": \"N/A\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Responders",
+      "item": [
+        { "name": "Apply Responder", "request": { "method": "POST", "url": "{{baseUrl}}{{apiPrefix}}/responders/apply" } },
+        {
+          "name": "Add Certification (JSON URL)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/responders/certifications",
+            "body": { "mode": "raw", "raw": "{\n  \"url\": \"https://example.com/cert.pdf\",\n  \"type\": \"bls\",\n  \"expiryDate\": \"2027-12-31\"\n}" }
+          }
+        },
+        {
+          "name": "Add Certification (File Upload)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}{{apiPrefix}}/responders/certifications",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "" },
+                { "key": "type", "value": "bls", "type": "text" },
+                { "key": "expiryDate", "value": "2027-12-31", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add Identity Doc (JSON URL)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/responders/identity-docs",
+            "body": { "mode": "raw", "raw": "{\n  \"url\": \"https://example.com/id.pdf\",\n  \"type\": \"id\"\n}" }
+          }
+        },
+        {
+          "name": "Add Identity Doc (File Upload)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}{{apiPrefix}}/responders/identity-docs",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "" },
+                { "key": "type", "value": "id", "type": "text" }
+              ]
+            }
+          }
+        },
+        { "name": "Accept Ethics", "request": { "method": "POST", "url": "{{baseUrl}}{{apiPrefix}}/responders/ethics-agreement" } },
+        { "name": "My Responder Status", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/responders/me/status" } },
+        { "name": "Nearby Responders", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/responders/nearby?lat=28.6139&lng=77.2090&radiusKm=5" } },
+        {
+          "name": "Update Availability",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/responders/me/availability",
+            "body": { "mode": "raw", "raw": "{\n  \"availability\": \"online\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Emergencies",
+      "item": [
+        {
+          "name": "Create Emergency",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const emergencyId = json?.data?.emergency?._id;",
+                  "if (emergencyId) pm.collectionVariables.set('emergencyId', emergencyId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/emergencies",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"cardiac\",\n  \"severity\": \"high\",\n  \"lat\": 28.6139,\n  \"lng\": 77.2090,\n  \"address\": \"Connaught Place\",\n  \"notes\": \"Patient unconscious\"\n}"
+            }
+          }
+        },
+        { "name": "Get Emergency By Id", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/emergencies/{{emergencyId}}" } },
+        { "name": "Get My Emergencies", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/emergencies/me?status=created" } },
+        { "name": "Broadcast Emergency", "request": { "method": "POST", "url": "{{baseUrl}}{{apiPrefix}}/emergencies/{{emergencyId}}/broadcast" } },
+        { "name": "Accept Emergency", "request": { "method": "POST", "url": "{{baseUrl}}{{apiPrefix}}/emergencies/{{emergencyId}}/accept" } },
+        { "name": "Reject Emergency", "request": { "method": "POST", "url": "{{baseUrl}}{{apiPrefix}}/emergencies/{{emergencyId}}/reject" } },
+        {
+          "name": "Update Emergency Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/emergencies/{{emergencyId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"enroute\",\n  \"note\": \"Left station\"\n}" }
+          }
+        },
+        {
+          "name": "Update Emergency Location",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/emergencies/{{emergencyId}}/location",
+            "body": { "mode": "raw", "raw": "{\n  \"lat\": 28.6140,\n  \"lng\": 77.2100,\n  \"etaMinutes\": 8\n}" }
+          }
+        },
+        {
+          "name": "Rate Emergency",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/emergencies/{{emergencyId}}/rating",
+            "body": { "mode": "raw", "raw": "{\n  \"score\": 5,\n  \"note\": \"Quick response\"\n}" }
+          }
+        },
+        {
+          "name": "Add Treatment Log",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/emergencies/{{emergencyId}}/treatment-log",
+            "body": { "mode": "raw", "raw": "{\n  \"notes\": \"CPR started, oxygen support\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chats & Messages",
+      "item": [
+        { "name": "List Chats", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/chats" } },
+        {
+          "name": "Create or Get Chat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const chatId = json?.data?.chat?._id;",
+                  "if (chatId) pm.collectionVariables.set('chatId', chatId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/chats",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"withUserId\": \"{{userId}}\",\n  \"relatedEmergencyId\": \"{{emergencyId}}\"\n}"
+            }
+          }
+        },
+        { "name": "Get Chat", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/chats/{{chatId}}" } },
+        { "name": "Get Chat Messages", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/chats/{{chatId}}/messages?limit=20" } },
+        {
+          "name": "Send Message",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const messageId = json?.data?.message?._id;",
+                  "if (messageId) pm.collectionVariables.set('messageId', messageId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/chats/{{chatId}}/messages",
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"Hello\",\n  \"attachments\": []\n}" }
+          }
+        },
+        { "name": "Mark Chat Read", "request": { "method": "POST", "url": "{{baseUrl}}{{apiPrefix}}/chats/{{chatId}}/read" } },
+        { "name": "Delete Message", "request": { "method": "DELETE", "url": "{{baseUrl}}{{apiPrefix}}/messages/{{messageId}}" } },
+        { "name": "Search Messages", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/messages/search?q=hello" } }
+      ]
+    },
+    {
+      "name": "Community",
+      "item": [
+        { "name": "Community Feed", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/community/feed" } },
+        { "name": "Top Responders", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/community/responders/top" } },
+        { "name": "Follow User", "request": { "method": "POST", "url": "{{baseUrl}}{{apiPrefix}}/community/follow/{{userId}}" } },
+        { "name": "Unfollow User", "request": { "method": "DELETE", "url": "{{baseUrl}}{{apiPrefix}}/community/follow/{{userId}}" } },
+        { "name": "Get Followers", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/community/followers/{{userId}}" } },
+        { "name": "Get Following", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/community/following/{{userId}}" } }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        { "name": "List Notifications", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/notifications" } },
+        {
+          "name": "Register Device Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/notifications/register-token",
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"<fcm_or_device_token>\",\n  \"platform\": \"android\"\n}" }
+          }
+        },
+        {
+          "name": "Unregister Device Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/notifications/unregister-token",
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"<fcm_or_device_token>\"\n}" }
+          }
+        },
+        {
+          "name": "Mark Notification Read",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('notificationId')) {",
+                  "  pm.collectionVariables.set('notificationId', 'replace-with-notification-id');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "PATCH", "url": "{{baseUrl}}{{apiPrefix}}/notifications/{{notificationId}}/read" }
+        },
+        { "name": "Mark All Notifications Read", "request": { "method": "PATCH", "url": "{{baseUrl}}{{apiPrefix}}/notifications/read-all" } }
+      ]
+    },
+    {
+      "name": "Earnings & Rewards",
+      "item": [
+        { "name": "Earnings Summary", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/earnings/me/summary" } },
+        { "name": "Earnings Ledger", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/earnings/me/ledger" } },
+        { "name": "Rewards Summary", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/rewards/me" } }
+      ]
+    },
+    {
+      "name": "Referrals",
+      "item": [
+        {
+          "name": "Apply Referral Code",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/referrals/apply-code",
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"R123ABCD\"\n}" }
+          }
+        },
+        { "name": "My Referrals", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/referrals/me" } },
+        { "name": "Invite Referral", "request": { "method": "POST", "url": "{{baseUrl}}{{apiPrefix}}/referrals/invite" } }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        { "name": "Pending Responders", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/admin/responders/pending" } },
+        { "name": "Approve Responder", "request": { "method": "PATCH", "url": "{{baseUrl}}{{apiPrefix}}/admin/responders/{{responderUserId}}/approve" } },
+        {
+          "name": "Reject Responder",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}{{apiPrefix}}/admin/responders/{{responderUserId}}/reject",
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Missing valid documents\"\n}" }
+          }
+        },
+        { "name": "Admin Metrics", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/admin/metrics" } },
+        { "name": "Admin Emergencies", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/admin/emergencies" } }
+      ]
+    },
+    {
+      "name": "Geo & AED",
+      "item": [
+        { "name": "Reverse Geocode", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/geo/reverse-geocode?lat=28.6139&lng=77.2090" } },
+        { "name": "Distance Matrix", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/geo/distance-matrix?origin=28.6139,77.2090&destination=28.5355,77.3910" } },
+        { "name": "Nearby AED", "request": { "method": "GET", "url": "{{baseUrl}}{{apiPrefix}}/aed/nearby?lat=28.6139&lng=77.2090&radiusKm=2" } }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "apiPrefix", "value": "/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "responderUserId", "value": "" },
+    { "key": "emergencyId", "value": "" },
+    { "key": "chatId", "value": "" },
+    { "key": "messageId", "value": "" },
+    { "key": "notificationId", "value": "" }
+  ]
+}
